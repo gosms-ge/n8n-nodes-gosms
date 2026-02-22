@@ -1,0 +1,53 @@
+{
+	"name": "n8n-nodes-gosms",
+	"version": "0.1.0",
+	"description": "n8n community node for GoSMS.GE SMS gateway — send SMS, manage OTP, check balance",
+	"license": "MIT",
+	"homepage": "https://github.com/gosms-ge/n8n-nodes-gosms",
+	"author": {
+		"name": "GoSMS.GE",
+		"email": "info@gosms.ge"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/gosms-ge/n8n-nodes-gosms.git"
+	},
+	"keywords": [
+		"n8n-community-node-package",
+		"n8n",
+		"sms",
+		"gosms",
+		"gosms.ge",
+		"otp",
+		"georgia",
+		"sms-gateway"
+	],
+	"main": "index.js",
+	"scripts": {
+		"build": "tsc && gulp build:icons",
+		"dev": "tsc --watch",
+		"lint": "tsc --noEmit",
+		"prepublishOnly": "npm run build"
+	},
+	"files": [
+		"dist",
+		"nodes/**/*.json"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"credentials": [
+			"dist/credentials/GoSmsApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/GoSms/GoSms.node.js"
+		]
+	},
+	"devDependencies": {
+		"gulp": "^4.0.2",
+		"n8n-workflow": "*",
+		"typescript": "~5.7.0"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	}
+}
