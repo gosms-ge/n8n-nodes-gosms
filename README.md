@@ -103,7 +103,12 @@ Webhook → GoSMS.GE (Verify OTP) → IF (verified) → ...
 
 ## Releasing
 
-Before `npm publish`, run `npm run smoke`: it builds the node and makes one real request to the GoSMS.GE API with an invalid key, and must print `PASS` (the API answers errorCode 100).
+Releases are published from GitHub Actions (`.github/workflows/release.yml`) with npm Trusted Publishing, so no npm token is needed and the package gets provenance:
+
+1. Bump `version` in `package.json` (and `package-lock.json`) in a PR and merge it.
+2. Tag the merge commit and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+
+The workflow checks that the tag matches `package.json`, builds, runs the live smoke test against the packed package (one real request to the GoSMS.GE API with an invalid key; must print `PASS`, as the API answers errorCode 100), and only then publishes to npm and creates the GitHub release. You can run the same smoke test locally with `npm run smoke`.
 
 ## Links
 
