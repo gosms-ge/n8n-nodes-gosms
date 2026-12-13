@@ -84,6 +84,10 @@ Webhook → GoSMS.GE (Verify OTP) → IF (verified) → ...
 | Latin (GSM-7) | 160 chars | 918 chars | 6 |
 | Unicode (Georgian) | 70 chars | 402 chars | 6 |
 
+## Releasing
+
+Before `npm publish`, run `npm run smoke`: it builds the node and makes one real request to the GoSMS.GE API with an invalid key, and must print `PASS` (the API answers errorCode 100).
+
 ## Links
 
 - [GoSMS.GE](https://gosms.ge)
