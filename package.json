@@ -1,7 +1,7 @@
 {
 	"name": "n8n-nodes-gosms",
-	"version": "0.1.0",
-	"description": "n8n community node for GoSMS.GE SMS gateway — send SMS, manage OTP, check balance",
+	"version": "0.2.0",
+	"description": "n8n community node for GoSMS.GE SMS gateway — send SMS, manage OTP, check balance, manage the blacklist",
 	"license": "MIT",
 	"homepage": "https://github.com/gosms-ge/n8n-nodes-gosms",
 	"author": {
@@ -19,6 +19,7 @@
 		"gosms",
 		"gosms.ge",
 		"otp",
+		"blacklist",
 		"georgia",
 		"sms-gateway"
 	],

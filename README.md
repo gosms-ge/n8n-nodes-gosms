@@ -3,7 +3,7 @@
 [![npm version](https://img.shields.io/npm/v/n8n-nodes-gosms.svg)](https://www.npmjs.com/package/n8n-nodes-gosms)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-[n8n](https://n8n.io/) community node for the [GoSMS.GE](https://gosms.ge) SMS gateway. Send SMS messages, manage OTP verification, create sender names, and check balances — all from your n8n workflows.
+[n8n](https://n8n.io/) community node for the [GoSMS.GE](https://gosms.ge) SMS gateway. Send SMS messages, manage OTP verification, create sender names, check balances, and manage the opt-out blacklist — all from your n8n workflows.
 
 ## Installation
 
@@ -51,6 +51,23 @@ You need a GoSMS.GE API key:
 | Operation | Description |
 |-----------|-------------|
 | **Check Balance** | Check your remaining SMS balance |
+
+### Blacklist
+
+Manage opt-outs (numbers that must not receive advertising SMS). Your API key needs the blacklist permissions (read for Check / Get Many, write for Add, delete for Remove).
+
+| Operation | Description |
+|-----------|-------------|
+| **Check** | Check whether numbers are blacklisted (max 1000). One output item per number: `input`, `number`, `blocked`, `invalid` |
+| **Get Many** | List blacklist entries ordered by last update. **Return All** follows the cursor through every page; otherwise up to **Limit** (1-500). Filters: short code (all / only without short code / a specific one), **Number Prefix**, **Updated Since**. One output item per entry |
+| **Add** | Add numbers to the blacklist (max 1000). One output item per number with `status`: `added`, `exists` or `invalid` |
+| **Remove** | Remove numbers from the blacklist (max 100 per request, 1000 per API key per day). One output item per number with `status`: `removed`, `not_found` or `invalid` |
+
+- **Phone Numbers** accept a comma- or newline-separated list.
+- **Destination Address** is the optional short code (opt-out number). Leave it empty to apply to the whole organization; for Check, any opt-out in the organization blocks the number.
+- **Remove** needs the delete permission, which only a GoSMS.GE admin can enable for your key. Removing a number lets advertising reach that person again.
+- **Incremental sync**: pass the `updatedAt` of the last entry you processed as **Updated Since** on the next run. With Updated Since set, removed entries are returned too (`deleted: true`).
+- These endpoints authenticate with the `X-Api-Key` header; the node does this automatically with the same GoSMS.GE API credential.
 
 ## Example Workflows
 
