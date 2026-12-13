@@ -28,6 +28,7 @@
 		"build": "tsc && gulp build:icons",
 		"dev": "tsc --watch",
 		"lint": "tsc --noEmit",
+		"smoke": "npm run build && node scripts/smoke.js",
 		"prepublishOnly": "npm run build"
 	},
 	"files": [

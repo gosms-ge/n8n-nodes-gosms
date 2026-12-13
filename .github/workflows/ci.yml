@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+      # Live smoke test against the package exactly as it would be published:
+      # pack it, install the tarball into an empty project, and make one real
+      # request to the production API with an invalid key (expects errorCode 100).
+      - name: Smoke test the packed package (live API, invalid key)
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP"
+          mkdir "$RUNNER_TEMP/smoke-project"
+          cd "$RUNNER_TEMP/smoke-project"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund "$RUNNER_TEMP"/n8n-nodes-gosms-*.tgz
+          node "$GITHUB_WORKSPACE/scripts/smoke.js" node_modules/n8n-nodes-gosms
