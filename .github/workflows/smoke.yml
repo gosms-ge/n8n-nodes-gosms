@@ -1,0 +1,33 @@
+name: Smoke test (published package)
+
+# Daily check that the LATEST n8n-nodes-gosms on npm still works against the
+# production API: one real request with an invalid key, expecting errorCode 100.
+# Catches API-side changes that break already-published versions.
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install latest n8n-nodes-gosms from npm into an empty project
+        run: |
+          mkdir "$RUNNER_TEMP/smoke-project"
+          cd "$RUNNER_TEMP/smoke-project"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund n8n-nodes-gosms@latest
+
+      - name: Smoke test (live API, invalid key)
+        working-directory: ${{ runner.temp }}/smoke-project
+        run: node "$GITHUB_WORKSPACE/scripts/smoke.js" node_modules/n8n-nodes-gosms
