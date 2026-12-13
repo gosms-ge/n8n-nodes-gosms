@@ -1,0 +1,67 @@
+name: Release
+
+# Push a tag vX.Y.Z matching package.json's version to publish to npm.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    # id-token: npm Trusted Publishing (OIDC) instead of a long-lived token; also gives provenance.
+    # contents: create the GitHub release.
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org/
+          cache: npm
+
+      - name: Check the tag matches package.json
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "$GITHUB_REF_NAME" != "v$VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $VERSION"
+            exit 1
+          fi
+
+      # Trusted Publishing needs npm >= 11.5.1; Node 22 ships npm 10.
+      - name: Upgrade npm
+        run: npm install -g npm@^11.5.1
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+      # Gate: the packed package must pass the live smoke test (one real request to the
+      # production API with an invalid key, expecting errorCode 100) before anything is published.
+      - name: Smoke test the packed package (live API, invalid key)
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP"
+          mkdir "$RUNNER_TEMP/smoke-project"
+          cd "$RUNNER_TEMP/smoke-project"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund "$RUNNER_TEMP"/n8n-nodes-gosms-*.tgz
+          node "$GITHUB_WORKSPACE/scripts/smoke.js" node_modules/n8n-nodes-gosms
+
+      # Authenticates with the job's GitHub OIDC token via the Trusted Publisher configured on
+      # npmjs.com (gosms-ge/n8n-nodes-gosms, release.yml, no environment). No NODE_AUTH_TOKEN.
+      - name: Publish to npm
+        run: npm publish
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
