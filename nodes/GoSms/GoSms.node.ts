@@ -4,6 +4,7 @@ import { smsDescription } from './resources/sms';
 import { otpDescription } from './resources/otp';
 import { senderDescription } from './resources/sender';
 import { accountDescription } from './resources/account';
+import { blacklistDescription } from './resources/blacklist';
 
 export class GoSms implements INodeType {
 	description: INodeTypeDescription = {
@@ -13,7 +14,7 @@ export class GoSms implements INodeType {
 		group: ['output'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + " " + $parameter["resource"]}}',
-		description: 'Send SMS, manage OTP, and check balance using the GoSMS.GE gateway',
+		description: 'Send SMS, manage OTP, check balance, and manage the opt-out blacklist using the GoSMS.GE gateway',
 		defaults: {
 			name: 'GoSMS.GE',
 		},
@@ -56,6 +57,10 @@ export class GoSms implements INodeType {
 						name: 'Account',
 						value: 'account',
 					},
+					{
+						name: 'Blacklist',
+						value: 'blacklist',
+					},
 				],
 				default: 'sms',
 			},
@@ -63,6 +68,7 @@ export class GoSms implements INodeType {
 			...otpDescription,
 			...senderDescription,
 			...accountDescription,
+			...blacklistDescription,
 		],
 	};
 }
